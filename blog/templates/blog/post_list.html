@@ -1,0 +1,49 @@
+{% extends 'blog/base.html' %}
+{% block title %}Blog Posts{% endblock %}
+{% block content %}
+<h1>Blog Posts</h1>
+
+<form method="get" class="row mb-4">
+  <div class="col-md-4">
+    <label>Search By name</label>
+    {{ form.query }}
+  </div>
+  <div class="col-md-3">
+    <select name="category" class="form-select">
+      <option value="">All Categories</option>
+      {% for cat in categories %}
+        <option value="{{ cat.id }}" {% if request.GET.category|default:'' == cat.id|stringformat:"s" %}selected{% endif %}>
+          {{ cat.name }}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <button type="submit" class="btn btn-primary">Search</button>
+  </div>
+</form>
+
+{% for post in posts %}
+  <div class="card mb-3">
+    <div class="card-body">
+      <h4 class="card-title"><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h4>
+      <p class="card-text">{{ post.content|truncatechars:200 }}</p>
+      <p class="card-text"><small class="text-muted">By {{ post.author.username }} | {{ post.created }}</small></p>
+    </div>
+  </div>
+{% empty %}
+  <p>No posts found.</p>
+{% endfor %}
+
+<nav>
+  <ul class="pagination">
+    {% if posts.has_previous %}
+      <li class="page-item"><a class="page-link" href="?{% if request.GET.query %}query={{ request.GET.query }}&{% endif %}{% if request.GET.category %}category={{ request.GET.category }}&{% endif %}page={{ posts.previous_page_number }}">Previous</a></li>
+    {% endif %}
+    <li class="page-item active"><span class="page-link">{{ posts.number }}</span></li>
+    {% if posts.has_next %}
+      <li class="page-item"><a class="page-link" href="?{% if request.GET.query %}query={{ request.GET.query }}&{% endif %}{% if request.GET.category %}category={{ request.GET.category }}&{% endif %}page={{ posts.next_page_number }}">Next</a></li>
+    {% endif %}
+  </ul>
+</nav>
+{% endblock %}
